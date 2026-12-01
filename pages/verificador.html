@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detetive de Sites</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Verdana,Arial,sans-serif;background:#f4f1ea;color:#222;line-height:1.5}
+header{background:#1f5f4a;color:#fff;padding:16px 20px}header h1{margin:0;font-family:Georgia,serif;font-size:26px}header p{margin:4px 0 0;font-size:14px;color:#dff}
+main{max-width:760px;margin:0 auto;padding:16px}
+h2{font-family:Georgia,serif;color:#1f5f4a;margin:22px 0 8px;font-size:20px}
+label.q{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #ddd;border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;font-size:16px}
+label.q:hover{border-color:#1f5f4a}label.q input{width:24px;height:24px;margin-top:2px;flex:none;accent-color:#1f5f4a}
+label.q.on{background:#eaf5ef;border-color:#1f5f4a}label.q.on.bad{background:#fdeceb;border-color:#c0392b}
+button{font:bold 17px Verdana,Arial,sans-serif;border:0;border-radius:8px;padding:12px 22px;background:#1f5f4a;color:#fff;cursor:pointer;margin:12px 8px 0 0}
+button.sec{background:#fff;color:#1f5f4a;border:2px solid #1f5f4a}
+#res{display:none;margin-top:18px;border-radius:12px;padding:18px 20px;font-size:17px;border:3px solid}
+#res h3{margin:0 0 6px;font-family:Georgia,serif;font-size:24px}
+#res.ok{background:#e6f6ec;border-color:#1f8a4c}#res.mid{background:#fff6d6;border-color:#e0a800}#res.no{background:#fdeceb;border-color:#c0392b}
+#res ul{margin:8px 0;padding-left:20px;font-size:15px}.aviso{font-size:13px;color:#555;margin-top:10px}
+</style></head><body>
+<header><h1>🔎 Detetive de Sites</h1><p>Marque <b>Sim</b> nas frases que forem verdadeiras para o site que você está analisando.</p></header>
+<main>
+<h2>1 · Olhe o site</h2><div id="g1"></div>
+<h2>2 · Cuidado com…</h2><div id="g2"></div>
+<h2>3 · Leia e compare</h2><div id="g3"></div>
+<button onclick="ver()">Ver resultado</button><button class="sec" onclick="limpar()">Limpar tudo</button>
+<div id="res"></div>
+</main>
+<script>
+const Q=[
+[1,'good','O endereço parece de escola, museu, universidade ou governo (.gov.br, .edu.br, .org).','O endereço parece oficial'],
+[1,'good','Tem o nome de quem escreveu o texto.','Tem autor'],
+[1,'good','Tem a data em que foi publicado ou atualizado.','Tem data'],
+[1,'good','Mostra de onde tirou as informações (fontes ou links).','Mostra as fontes'],
+[2,'bad','Tem muitos anúncios ou janelas pedindo para eu clicar.','Muitos anúncios'],
+[2,'bad','O título é exagerado (“chocante”, “você não vai acreditar”).','Título exagerado'],
+[2,'bad','Tem erros de português ou frases estranhas.','Erros de português'],
+[2,'bad','Promete prêmios ou pede meus dados pessoais.','Pede dados ou promete prêmios'],
+[3,'bad','Alguma informação parece impossível, engraçada demais ou estranha.','Informação estranha'],
+[3,'good','Procurei o mesmo assunto em OUTRO site confiável e as informações são iguais.','Confere com outro site']];
+Q.forEach((q,i)=>{document.getElementById('g'+q[0]).insertAdjacentHTML('beforeend',
+`<label class="q ${q[1]}" id="l${i}"><input type="checkbox" id="c${i}" onchange="document.getElementById('l${i}').classList.toggle('on',this.checked)"><span><b>Sim.</b> ${q[2]}</span></label>`)});
+function ver(){
+ let good=[],bad=[],conf=false;
+ Q.forEach((q,i)=>{if(document.getElementById('c'+i).checked){(q[1]=='good'?good:bad).push(q[3]);if(i==9)conf=true}});
+ let cls,tit,msg;
+ if(bad.length>=2){cls='no';tit='🚩 Provavelmente NÃO confiável';msg='Você achou vários sinais de alerta. Não use este site como fonte.'}
+ else if(bad.length==1){cls='mid';tit='🤔 Tenha dúvida';msg='Há um sinal de alerta. Confira as informações em mais um site confiável antes de usar.'}
+ else if(conf&&good.length>=4){cls='ok';tit='✅ Potencialmente confiável';msg='Muitos bons sinais e as informações conferem com outro site.'}
+ else{cls='mid';tit='🤔 Tenha dúvida';msg=conf?'Ainda faltam bons sinais (autor, data, fontes). Procure mais pistas.':'Falta conferir em outro site confiável. Essa é a pista mais importante!'}
+ const r=document.getElementById('res');r.className=cls;r.style.display='block';
+ r.innerHTML=`<h3>${tit}</h3>${msg}`+(good.length?`<ul><b>Bons sinais:</b>${good.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'')+(bad.length?`<ul><b>Sinais de alerta:</b>${bad.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'')+
+ `<p class="aviso">Atenção: este resultado é só uma pista. Nenhuma checagem é 100% certa. Anote na sua folha e converse com o professor.</p>`;
+ r.scrollIntoView({behavior:'smooth'});
+}
+function limpar(){Q.forEach((q,i)=>{const c=document.getElementById('c'+i);c.checked=false;document.getElementById('l'+i).classList.remove('on')});document.getElementById('res').style.display='none';scrollTo({top:0,behavior:'smooth'})}
+</script></body></html>
